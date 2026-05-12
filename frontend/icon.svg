@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Marty Plants icon (from scratch) — "Night Greenhouse".
+  - Designed with generous iOS-safe padding (leaves never touch edges).
+  - Export PNGs via /tools/icon-exporter.html (180/192/512).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Marty Plants app icon">
+  <defs>
+    <radialGradient id="bgA" cx="30%" cy="20%" r="80%">
+      <stop offset="0" stop-color="#48d18c" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#48d18c" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#070b0a" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="bgB" cx="80%" cy="12%" r="70%">
+      <stop offset="0" stop-color="#ffb86a" stop-opacity="0.16"/>
+      <stop offset="0.6" stop-color="#ffb86a" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="#070b0a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="potGrad" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#f2f4f0"/>
+      <stop offset="1" stop-color="#dfe6df"/>
+    </linearGradient>
+    <linearGradient id="potShadow" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="leaf1" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#a8ffcf"/>
+      <stop offset="0.55" stop-color="#48d18c"/>
+      <stop offset="1" stop-color="#19a76a"/>
+    </linearGradient>
+    <linearGradient id="leaf2" x1="0" x2="1" y1="1" y2="0">
+      <stop offset="0" stop-color="#5bf2a7"/>
+      <stop offset="1" stop-color="#1aa468"/>
+    </linearGradient>
+    <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Background (no inner plate) -->
+  <rect x="0" y="0" width="512" height="512" rx="128" fill="#070b0a"/>
+  <rect x="0" y="0" width="512" height="512" rx="128" fill="url(#bgA)"/>
+  <rect x="0" y="0" width="512" height="512" rx="128" fill="url(#bgB)"/>
+
+  <!-- Subtle sparkles -->
+  <g opacity="0.85">
+    <path d="M392 152l8 18 18 8-18 8-8 18-8-18-18-8 18-8 8-18z" fill="#ffe8c8" opacity="0.9"/>
+    <path d="M420 196l5 10 10 5-10 5-5 10-5-10-10-5 10-5 5-10z" fill="#ffffff" opacity="0.55"/>
+    <circle cx="120" cy="168" r="2.6" fill="#ffffff" opacity="0.35"/>
+    <circle cx="148" cy="144" r="1.8" fill="#ffffff" opacity="0.25"/>
+    <circle cx="118" cy="206" r="1.8" fill="#ffffff" opacity="0.22"/>
+  </g>
+
+  <!-- Ground glow -->
+  <ellipse cx="256" cy="396" rx="170" ry="70" fill="#ffffff" opacity="0.06"/>
+  <ellipse cx="256" cy="400" rx="130" ry="52" fill="#48d18c" opacity="0.08"/>
+
+  <!-- Plant + pot group (kept well inside safe area) -->
+  <g filter="url(#softShadow)">
+    <!-- Leaves -->
+    <g>
+      <path d="M166 248c18-52 76-84 138-62-18 62-74 104-126 90-18-8-22-14-12-28z" fill="url(#leaf1)"/>
+      <path d="M348 248c-18-52-76-84-138-62 18 62 74 104 126 90 18-8 22-14 12-28z" fill="url(#leaf2)"/>
+      <path d="M224 176c28-44 88-54 126-10-30 64-96 82-134 44-10-10-6-18 8-34z" fill="url(#leaf1)" opacity="0.98"/>
+      <path d="M288 174c32-28 84-18 100 30-44 40-114 46-138 0 8-12 18-20 38-30z" fill="url(#leaf2)" opacity="0.96"/>
+      <!-- Veins -->
+      <path d="M256 190c-8 26-22 52-40 70" stroke="#ffffff" stroke-opacity="0.22" stroke-width="6" stroke-linecap="round"/>
+      <path d="M256 190c8 26 22 52 40 70" stroke="#ffffff" stroke-opacity="0.18" stroke-width="6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Stem cluster -->
+    <g>
+      <path d="M250 300c-10-44-8-78 6-116" stroke="#1aa468" stroke-width="18" stroke-linecap="round"/>
+      <path d="M270 300c10-44 8-78-6-116" stroke="#19a76a" stroke-width="18" stroke-linecap="round" opacity="0.95"/>
+      <path d="M260 300c0-56 0-88 0-130" stroke="#a8ffcf" stroke-width="6" stroke-linecap="round" opacity="0.22"/>
+    </g>
+
+    <!-- Pot -->
+    <g>
+      <!-- lip -->
+      <path d="M162 298h188c18 0 32 14 32 32s-14 32-32 32H162c-18 0-32-14-32-32s14-32 32-32z"
+        fill="#f6f7f2" opacity="0.96"/>
+      <!-- body -->
+      <path d="M176 330c0-10 9-18 19-18h122c10 0 19 8 19 18l-14 110c-3 22-22 40-44 40h-44c-22 0-41-18-44-40l-14-110z"
+        fill="url(#potGrad)"/>
+      <!-- soft inner shadow -->
+      <path d="M176 330c0-10 9-18 19-18h122c10 0 19 8 19 18l-14 110c-3 22-22 40-44 40h-44c-22 0-41-18-44-40l-14-110z"
+        fill="url(#potShadow)" opacity="0.22"/>
+
+      <!-- cheeks + eyes -->
+      <circle cx="214" cy="378" r="12" fill="#111816" opacity="0.78"/>
+      <circle cx="298" cy="378" r="12" fill="#111816" opacity="0.78"/>
+      <circle cx="210" cy="374" r="3.2" fill="#ffffff" opacity="0.55"/>
+      <circle cx="294" cy="374" r="3.2" fill="#ffffff" opacity="0.55"/>
+      <circle cx="194" cy="388" r="10" fill="#ff7b86" opacity="0.12"/>
+      <circle cx="318" cy="388" r="10" fill="#ff7b86" opacity="0.12"/>
+
+      <!-- M monogram -->
+      <path d="M232 420c0-9 7-16 16-16h8c6 0 11 3 14 8l12 22 12-22c3-5 8-8 14-8h8c9 0 16 7 16 16v46c0 9-7 16-16 16s-16-7-16-16v-16l-6 10c-3 6-8 9-14 9s-11-3-14-9l-6-10v16c0 9-7 16-16 16s-16-7-16-16v-46z"
+        fill="#48d18c" opacity="0.92"/>
+    </g>
+  </g>
+</svg>
+

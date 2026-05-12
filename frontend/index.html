@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--
+      Plant Care App (PWA)
+      - Works offline (via service worker)
+      - Saves data locally (via localStorage)
+      - Installable (manifest + iOS meta tags)
+
+      Tip: Service workers only work on HTTPS (or http://localhost for dev).
+      For local testing you can run:
+        - python3 -m http.server 5173
+      then open:
+        - http://localhost:5173
+    -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Marty Plant Care App</title>
+    <meta name="theme-color" content="green" />
+
+    <!-- PWA manifest -->
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- App icon (SVG works in browsers; for best iPhone home-screen icon export to PNG) -->
+    <link rel="icon" href="favicon.ico" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+
+    <!-- iOS "Add to Home Screen" support -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Marty Plants" />
+    <!--
+      Optional: Add an icon later for nicer install experience.
+      Example:
+        <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    -->
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbarInner">
+        <div>
+          <h1 class="title">Marty Plant Care</h1>
+          <p class="subtitle">A cozy little journal for your plants.</p>
+        </div>
+        <div class="appMark" aria-hidden="true">M</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- HERO -->
+      <section class="hero" aria-label="Overview">
+        <div class="heroGlow" aria-hidden="true"></div>
+        <div class="heroInner">
+          <p class="heroKicker">🌿 Good <span id="timeOfDay">morning</span>, Marty</p>
+          <h2 class="heroTitle">How are your plants today?</h2>
+
+          <div class="tipCard" aria-live="polite">
+            <div class="tipTitle">Today’s Plant Tip</div>
+            <div class="tipText" id="todayTipText">—</div>
+          </div>
+
+          <div class="heroStats" aria-live="polite">
+            <div class="stat">
+              <div class="statValue" id="statHealthy">—</div>
+              <div class="statLabel">healthy</div>
+            </div>
+            <div class="stat">
+              <div class="statValue" id="statNeedsAttention">—</div>
+              <div class="statLabel">needs attention</div>
+            </div>
+            <div class="stat">
+              <div class="statValue" id="statNeedsWater">—</div>
+              <div class="statLabel">need water</div>
+            </div>
+          </div>
+
+          <div class="heroDecor" aria-hidden="true">
+            <span class="leaf leafA"></span>
+            <span class="leaf leafB"></span>
+            <span class="sparkle spA"></span>
+            <span class="sparkle spB"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TODAY'S CHECK-IN -->
+      <section class="panel checkinPanel" aria-labelledby="checkin-heading">
+        <div class="panelHeader">
+          <h2 id="checkin-heading" class="panelTitle">Today’s Plant Check‑in</h2>
+          <span class="panelHint">Take a photo, check the soil, be gentle</span>
+        </div>
+
+        <button id="startCheckin" class="button buttonPrimary checkinButton" type="button">
+          📸 Start plant check‑in
+        </button>
+        <p class="panelHint" style="margin: 10px 0 0">
+          Take a photo, check the soil, and update your grow journal.
+        </p>
+      </section>
+
+      <!-- PLANT MOOD TODAY -->
+      <section class="panel" aria-labelledby="mood-heading">
+        <div class="panelHeader">
+          <h2 id="mood-heading" class="panelTitle">Plant Mood Today</h2>
+          <span class="panelHint">A quick vibe check</span>
+        </div>
+
+        <div class="moodGrid">
+          <div class="moodCard moodHealthy">
+            <div class="moodTop">
+              <span class="moodIcon" aria-hidden="true">🌱</span>
+              <span class="moodLabel">Healthy</span>
+              <span class="moodCount" id="moodHealthyCount">—</span>
+            </div>
+            <div class="progress">
+              <div class="progressBar" id="moodHealthyBar"></div>
+            </div>
+          </div>
+
+          <div class="moodCard moodWater">
+            <div class="moodTop">
+              <span class="moodIcon" aria-hidden="true">💧</span>
+              <span class="moodLabel">Need water</span>
+              <span class="moodCount" id="moodWaterCount">—</span>
+            </div>
+            <div class="progress">
+              <div class="progressBar" id="moodWaterBar"></div>
+            </div>
+          </div>
+
+          <div class="moodCard moodRecovery">
+            <div class="moodTop">
+              <span class="moodIcon" aria-hidden="true">🪴</span>
+              <span class="moodLabel">Recovery</span>
+              <span class="moodCount" id="moodRecoveryCount">—</span>
+            </div>
+            <div class="progress">
+              <div class="progressBar" id="moodRecoveryBar"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECOVERY CHALLENGE (featured) -->
+      <section class="panel recoveryPanel" aria-labelledby="recovery-heading">
+        <div class="panelHeader">
+          <h2 id="recovery-heading" class="panelTitle">🪴 Schefflera Rescue Mission</h2>
+          <span class="panelHint">A gentle 8-week comeback challenge</span>
+        </div>
+
+        <div id="recoveryFeature"></div>
+      </section>
+
+      <!-- PLANT CARE 101 -->
+      <section class="panel collapsiblePanel" aria-labelledby="care101-heading">
+        <details class="collapsible" id="care101Details">
+          <summary class="collapsibleSummary">
+            <div class="collapsibleTitle">
+              <h2 id="care101-heading" class="panelTitle">Plant Care 101</h2>
+              <span class="panelHint">Beginner-friendly basics</span>
+            </div>
+            <span class="collapsibleChevron" aria-hidden="true">›</span>
+          </summary>
+          <div class="collapsibleBody">
+            <div id="care101List" class="infoGrid"></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- PLANT CHALLENGES -->
+      <section class="panel collapsiblePanel" aria-labelledby="challenges-heading">
+        <details class="collapsible" id="challengesDetails">
+          <summary class="collapsibleSummary">
+            <div class="collapsibleTitle">
+              <h2 id="challenges-heading" class="panelTitle">Plant Challenges</h2>
+              <span class="panelHint">Playful mini goals</span>
+            </div>
+            <span class="collapsibleChevron" aria-hidden="true">›</span>
+          </summary>
+          <div class="collapsibleBody">
+            <div id="challengesList" class="challengeGrid"></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- BASICS -->
+      <section class="panel collapsiblePanel" aria-labelledby="basics-heading">
+        <details class="collapsible" id="basicsDetails">
+          <summary class="collapsibleSummary">
+            <div class="collapsibleTitle">
+              <h2 id="basics-heading" class="panelTitle">Plant care basics</h2>
+              <span class="panelHint">Simple and calm</span>
+            </div>
+            <span class="collapsibleChevron" aria-hidden="true">›</span>
+          </summary>
+          <div class="collapsibleBody">
+            <div class="basicsContent">
+              <p>
+                <strong>Watering:</strong> Most houseplants prefer a “soak and dry”
+                rhythm. Water thoroughly, then wait until the soil is partly dry again.
+              </p>
+              <p>
+                <strong>Soil check:</strong> Stick a finger 2–3 cm into the soil.
+                If it feels damp, wait. If it feels dry, it’s usually safe to water.
+              </p>
+              <p>
+                <strong>Light:</strong> “Bright indirect light” means near a window,
+                but not in harsh direct sun.
+              </p>
+              <p>
+                <strong>Routine:</strong> Checking a plant is often more important
+                than watering on a strict schedule.
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="add-plant-heading">
+        <h2 id="add-plant-heading" class="cardTitle">Add a plant</h2>
+
+        <!-- Simple form: name + watering interval (days) -->
+        <form id="plantForm" class="form">
+          <label class="field">
+            <span class="labelText">Plant name</span>
+            <input
+              id="plantName"
+              class="input"
+              type="text"
+              placeholder="e.g. Monstera"
+              autocomplete="off"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span class="labelText">Watering interval (days)</span>
+            <input
+              id="plantInterval"
+              class="input"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              step="1"
+              value="7"
+              required
+            />
+          </label>
+
+          <button class="button buttonPrimary" type="submit">Add plant</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="plants-heading">
+        <div class="panelHeader panelHeaderRow">
+          <div>
+            <h2 id="plants-heading" class="panelTitle">Your Plant Buddies</h2>
+            <span class="panelHint">Log updates, watch them grow</span>
+          </div>
+          <button id="seedDemo" class="button buttonGhost" type="button">
+            Load Marty's plants
+          </button>
+        </div>
+
+        <p class="warning" role="note">
+          Watering amounts are estimates. Always check the soil before watering.
+        </p>
+
+        <div id="emptyState" class="emptyState" hidden>
+          No plants yet. Add one above.
+        </div>
+
+        <!-- Plant list renders here -->
+        <ul id="plantList" class="plantList" aria-live="polite"></ul>
+      </section>
+
+      <!-- FUTURE IDEAS -->
+      <section class="panel" aria-labelledby="future-heading">
+        <div class="panelHeader">
+          <h2 id="future-heading" class="panelTitle">Future hobby upgrades</h2>
+          <span class="panelHint">Optional ideas for later</span>
+        </div>
+
+        <details class="basics">
+          <summary>Show ideas (dev / hobby)</summary>
+          <div class="basicsContent">
+            <ul class="ideaList">
+              <li>Add photo timeline for every plant, not only recovery plant</li>
+              <li>Add manual health score per plant</li>
+              <li>Add watering history chart</li>
+              <li>Add plant location field, such as bedroom, living room or desk</li>
+              <li>Add pot type and drainage notes</li>
+              <li>Add seasonal mode for winter/summer watering</li>
+              <li>Add export/import JSON backup</li>
+              <li>Add local notifications later</li>
+              <li>Add AI image analysis later</li>
+              <li>Add weather and humidity data later</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- BACKUP -->
+      <section class="panel collapsiblePanel" aria-labelledby="backup-heading">
+        <details class="collapsible" id="backupDetails">
+          <summary class="collapsibleSummary">
+            <div class="collapsibleTitle">
+              <h2 id="backup-heading" class="panelTitle">Backup & restore</h2>
+              <span class="panelHint">Keep your journal safe</span>
+            </div>
+            <span class="collapsibleChevron" aria-hidden="true">›</span>
+          </summary>
+          <div class="collapsibleBody">
+            <div class="backupActions">
+              <button id="exportBackup" class="button buttonPrimary" type="button">⬇️ Export backup</button>
+              <button id="importBackup" class="button buttonGhost" type="button">⬆️ Import backup</button>
+              <input id="importBackupFile" type="file" accept="application/json" hidden />
+            </div>
+            <p class="panelHint" style="margin: 10px 0 0">
+              Export saves your plants and weekly journal logs into one JSON file.
+            </p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <small>
+        Data is stored locally on this device using <code>localStorage</code>.
+      </small>
+    </footer>
+
+    <!-- PWA update banner -->
+    <div id="updateBanner" class="updateBanner" hidden>
+      <div class="updateBannerInner">
+        <div>
+          <div class="updateTitle">Update available</div>
+          <div class="updateText">Refresh to get the latest cozy improvements.</div>
+        </div>
+        <button id="refreshUpdate" class="button buttonPrimary updateButton" type="button">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- Plant detail modal (v2-ready) -->
+    <div id="plantDetailModal" class="modal" hidden>
+      <div class="modalBackdrop" data-close="true"></div>
+      <div class="modalSheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+        <div class="modalTop">
+          <button class="modalClose button buttonGhost" type="button" data-close="true" aria-label="Close plant details">
+            Close
+          </button>
+        </div>
+
+        <div class="detailHeader">
+          <div class="detailTitleRow">
+            <div>
+              <h2 id="detailTitle" class="detailTitle">Plant</h2>
+              <div id="detailSpecies" class="detailSubtitle">—</div>
+            </div>
+            <div id="detailAvatar" class="detailAvatar" aria-label="Plant buddy avatar"></div>
+          </div>
+
+          <div class="detailScoreRow">
+            <div class="detailScoreCard">
+              <div class="detailScoreLabel">Plant Energy</div>
+              <div class="energyBar">
+                <div id="detailEnergyFill" class="energyFill"></div>
+              </div>
+              <div class="energyMeta">
+                <span id="detailMood">—</span>
+                <span id="detailScore" class="energyScore">—%</span>
+              </div>
+            </div>
+            <div class="detailScoreCard">
+              <div class="detailScoreLabel">Latest update</div>
+              <div id="detailLatestDate" class="detailScoreValue detailScoreSmall">—</div>
+            </div>
+          </div>
+        </div>
+
+        <img id="detailPhoto" class="detailPhoto" alt="Latest plant photo" />
+
+        <section class="panel detailPanel" aria-label="Plant care guide">
+          <div class="panelHeader">
+            <h3 class="panelTitle">Care guide</h3>
+            <span class="panelHint">Quick specifics for this plant</span>
+          </div>
+
+          <div class="careGrid">
+            <div class="careCard">
+              <div class="careLabel">Water (baseline)</div>
+              <div id="detailWaterAmount" class="careValue">—</div>
+              <div id="detailSoilCheck" class="careText">—</div>
+            </div>
+            <div class="careCard">
+              <div class="careLabel">Light</div>
+              <div id="detailLight" class="careValue">—</div>
+              <div id="detailDifficulty" class="careText">—</div>
+            </div>
+          </div>
+
+          <div id="detailCareSummary" class="careLong">—</div>
+          <div id="detailTrouble" class="careLong" hidden></div>
+        </section>
+
+        <section class="panel detailPanel">
+          <div class="panelHeader">
+            <h3 class="panelTitle">Grow journal</h3>
+            <span class="panelHint">Weekly updates</span>
+          </div>
+
+          <button id="openWeeklyForm" class="button buttonPrimary" type="button">
+            Log weekly update
+          </button>
+
+          <form id="weeklyForm" class="weeklyForm" hidden>
+            <div id="weeklyWaterGuide" class="waterGuide" role="note" aria-live="polite">
+              <div class="waterGuideTitle">Watering guidance</div>
+              <div id="weeklyWaterGuideText" class="waterGuideText">Pick soil + leaves to see a suggestion.</div>
+              <div id="weeklyWaterGuideMeta" class="waterGuideMeta"></div>
+            </div>
+
+            <div class="weeklyGrid">
+              <label class="field">
+                <span class="labelText">Photo</span>
+                <input id="weeklyPhoto" class="input" type="file" accept="image/*" capture="environment" />
+                <span class="helpText">A weekly photo beats daily judgement.</span>
+              </label>
+
+              <label class="field">
+                <span class="labelText">Soil moisture</span>
+                <select id="weeklySoilMoisture" class="input">
+                  <option value="dry">Dry</option>
+                  <option value="slightly_moist">Slightly moist</option>
+                  <option value="moist">Moist</option>
+                  <option value="wet">Wet</option>
+                </select>
+                <span class="helpText">Soil matters more than the calendar.</span>
+              </label>
+
+              <label class="field">
+                <span class="labelText">Light this week</span>
+                <select id="weeklyLightExposure" class="input">
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="bright_indirect">Bright indirect</option>
+                  <option value="some_direct_sun">Some direct sun</option>
+                </select>
+                <span class="helpText">Light is plant food.</span>
+              </label>
+
+              <label class="field">
+                <span class="labelText">Leaf condition</span>
+                <select id="weeklyLeafCondition" class="input">
+                  <option value="healthy">Healthy</option>
+                  <option value="drooping">Drooping</option>
+                  <option value="yellowing">Yellowing</option>
+                  <option value="brown_edges">Brown edges</option>
+                  <option value="new_growth">New growth</option>
+                  <option value="pests_suspected">Pests suspected</option>
+                </select>
+                <span class="helpText">
+                  <strong>Drooping</strong> = leaves look limp and saggy (soft), not firm and perky.
+                  If you’re unsure: check soil 2–3 cm deep first.
+                </span>
+              </label>
+
+              <label class="field">
+                <span class="labelText">Water given</span>
+                <select id="weeklyWateringGiven" class="input">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                </select>
+                <span class="helpText">If unsure: it’s okay to wait.</span>
+              </label>
+
+              <label class="field">
+                <span class="labelText">Water amount (ml)</span>
+                <input id="weeklyWaterAmount" class="input" type="number" inputmode="numeric" min="0" step="10" />
+                <span class="helpText">Amounts are estimates—always check soil.</span>
+              </label>
+
+              <label class="field" style="grid-column: 1 / -1">
+                <span class="labelText">Your notes</span>
+                <textarea id="weeklyNotes" class="input" rows="3" placeholder="Anything you noticed this week…"></textarea>
+                <span class="helpText">Tiny observations become patterns.</span>
+              </label>
+            </div>
+
+            <div class="weeklyActions">
+              <button class="button buttonPrimary" type="submit">Save weekly update</button>
+              <button id="cancelWeeklyForm" class="button buttonGhost" type="button">
+                Cancel
+              </button>
+            </div>
+
+            <p class="panelHint" style="margin: 8px 0 0">
+              Photos are saved locally as data URLs. Keep them reasonably small to avoid filling up storage.
+            </p>
+          </form>
+
+          <div id="journalTimeline" class="timeline"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Plant picker modal (check-in flow) -->
+    <div id="checkinModal" class="modal" hidden>
+      <div class="modalBackdrop" data-close="true"></div>
+      <div class="modalSheet" role="dialog" aria-modal="true" aria-labelledby="checkinTitle">
+        <div class="modalTop">
+          <button class="modalClose button buttonGhost" type="button" data-close="true" aria-label="Close check-in">
+            Close
+          </button>
+        </div>
+        <h2 id="checkinTitle" class="detailTitle">Choose a plant</h2>
+        <p class="detailSubtitle">Pick a buddy to log this week’s update.</p>
+        <div id="checkinPlantList" class="pickerList"></div>
+      </div>
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

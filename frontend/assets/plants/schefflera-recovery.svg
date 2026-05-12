@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Schefflera Recovery illustration">
+  <rect width="640" height="360" rx="28" fill="#f6f7f7"/>
+  <g transform="translate(320 200)">
+    <path d="M-8 60c-8 0-14-6-14-14v-94c0-8 6-14 14-14s14 6 14 14v94c0 8-6 14-14 14z" fill="#1f7a3e"/>
+    <g fill="#27a252" opacity="0.85">
+      <path d="M6-34c42-30 92-14 102 28-36 14-76 12-102-28z"/>
+      <path d="M-6-34c-42-30-92-14-102 28 36 14 76 12 102-28z"/>
+    </g>
+    <!-- A couple of faded leaves to suggest "recovery" -->
+    <g fill="#b91c1c" opacity="0.22">
+      <path d="M58-8c26-6 42 10 42 28-18 6-34-4-42-28z"/>
+      <path d="M-58-8c-26-6-42 10-42 28 18 6 34-4 42-28z"/>
+    </g>
+    <path d="M-120 90h240l-18 64a28 28 0 0 1-27 20h-150a28 28 0 0 1-27-20l-18-64z" fill="#0f172a" opacity="0.88"/>
+  </g>
+  <text x="26" y="44" font-family="system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial" font-size="18" fill="#475569">Schefflera (Recovery)</text>
+</svg>
+
